@@ -86,14 +86,82 @@ int carregarEnsaio(const char *nomeArquivo, Ensaio *ensaio){
 
     fclose(arquivo);
     return 0;
-};
-int classificarAmostra(const Amostra *a, const Ensaio *ensaio);
-void calcularResumo(const Ensaio *ensaio, Resumo *resumo);
-void mostrarResumo(const Ensaio *ensaio, const Resumo *resumo);
-void listarAmostrasPorEstado(const Ensaio *ensaio, int estado);
-int gerarRelatorio(const char *nomeArquivo, const Ensaio *ensaio,
-                   const Resumo *resumo);
-void liberarEnsaio(Ensaio *ensaio);
+}
+
+int classificarAmostra(const Amostra *a, const Ensaio *ensaio){
+    //calcular o desvio e testando em qual estado esta a amostra
+    float desvio = (a->rpm - ensaio->rpmNominal)/ ensaio->rpmNominal;
+    if(desvio<0){
+        desvio = desvio*(-1);
+    }
+    if(a->temperatura >= ensaio->tempLimite || a->vibracao >= ensaio->vibLimite || desvio >= 0.1){
+        return CRITICA;
+    } else if(a->temperatura >= (ensaio->tempLimite)*90/100|| a->vibracao >= (ensaio->vibLimite)*80/100 || desvio >= 0.5){
+        return ATENCAO;
+    } else{
+        return NORMAL;
+    }
+}
+void calcularResumo(const Ensaio *ensaio, Resumo *resumo){
+    //zerar as medias e contagens
+    for(int i=0; i<3;i++){
+        resumo->medias[i]=0;
+        resumo->contagem[i]=0;
+
+        //Definir um extremo padrao para ser comparado depois
+        for(int j=0; j<2; j++){
+                resumo->extremos[0][j] = ensaio->amostras[0].rpm;
+                resumo->extremos[1][j] = ensaio->amostras[0].temperatura;
+                resumo->extremos[2][j] = ensaio->amostras[0].vibracao;
+        }
+    }
+
+    for(int i=0; i<ensaio->quantidade; i++){
+        //Soma dos resultados das amostras
+        resumo->medias[0] = resumo->medias[0] + ensaio->amostras[i].rpm;
+        resumo->medias[1] = resumo->medias[1] + ensaio->amostras[i].temperatura;
+        resumo->medias[2] = resumo->medias[2] + ensaio->amostras[i].vibracao;
+
+        //comparação das medidas para descobrir o mimino e maximo antingido
+        if(resumo->extremos[0][0] < ensaio->amostras[i].rpm){
+            resumo->extremos[0][0] = ensaio->amostras[i].rpm;
+        } else if(resumo->extremos[0][1] > ensaio->amostras[i].rpm){
+            resumo->extremos[0][1] = ensaio->amostras[i].rpm;
+        }
+
+        if(resumo->extremos[1][0] < ensaio->amostras[i].temperatura){
+            resumo->extremos[1][0] = ensaio->amostras[i].temperatura;
+        } else if(resumo->extremos[1][1] > ensaio->amostras[i].temperatura){
+            resumo->extremos[1][0] = ensaio->amostras[i].vibracao;
+        }
+
+        if(resumo->extremos[2][0] < ensaio->amostras[i].vibracao){
+            resumo->extremos[2][0] = ensaio->amostras[i].vibracao;
+        } else if(resumo->extremos[2][1] > ensaio->amostras[i].vibracao){
+            resumo->extremos[2][1] = ensaio->amostras[i].vibracao;
+        }
+
+    }
+    //media das  amostras
+    for(int i=0; i<3; i++){
+        resumo->medias[i] = resumo->medias[i]/ensaio->quantidade;
+    }
+
+    //contagem da classificação das amostras
+
+}
+void mostrarResumo(const Ensaio *ensaio, const Resumo *resumo){
+
+}
+void listarAmostrasPorEstado(const Ensaio *ensaio, int estado){
+
+}
+int gerarRelatorio(const char *nomeArquivo, const Ensaio *ensaio, const Resumo *resumo){
+
+}
+void liberarEnsaio(Ensaio *ensaio){
+
+}
 
 int main(void) {
     Ensaio ensaio = {0};
