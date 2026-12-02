@@ -96,7 +96,7 @@ int classificarAmostra(const Amostra *a, const Ensaio *ensaio){
     }
     if(a->temperatura >= ensaio->tempLimite || a->vibracao >= ensaio->vibLimite || desvio >= 0.1){
         return CRITICA;
-    } else if(a->temperatura >= (ensaio->tempLimite)*90/100|| a->vibracao >= (ensaio->vibLimite)*80/100 || desvio >= 0.5){
+    } else if(a->temperatura >= (ensaio->tempLimite)*90/100|| a->vibracao >= (ensaio->vibLimite)*80/100 || desvio >= 0.05){
         return ATENCAO;
     } else{
         return NORMAL;
@@ -141,14 +141,13 @@ void calcularResumo(const Ensaio *ensaio, Resumo *resumo){
             resumo->extremos[2][1] = ensaio->amostras[i].vibracao;
         }
 
-    }
     //media das  amostras
     for(int i=0; i<3; i++){
         resumo->medias[i] = resumo->medias[i]/ensaio->quantidade;
     }
-
     //contagem da classificação das amostras
-
+    resumo->contagem[classificarAmostra(&ensaio->amostras[i], ensaio)]++;
+    }
 }
 void mostrarResumo(const Ensaio *ensaio, const Resumo *resumo){
 
